@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Projects - Task Manager{% endblock %}
+
+{% block content %}
+<h1>Projects</h1>
+<a href="{% url 'project_create' %}" class="btn btn-primary mb-3">Add New Project</a>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Status</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Tasks</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for project in projects %}
+        <tr>
+            <td><a href="{% url 'project_detail' project.pk %}">{{ project.name }}</a></td>
+            <td>{{ project.get_status_display }}</td>
+            <td>{{ project.start_date }}</td>
+            <td>{{ project.end_date }}</td>
+            <td>{{ project.task_count }}</td>
+            <td>
+                <a href="{% url 'project_detail' project.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+                <a href="{% url 'project_edit' project.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                <a href="{% url 'project_delete' project.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6" class="text-center">No projects yet.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

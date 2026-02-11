@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Task Manager{% endblock %}
+
+{% block content %}
+<h1>Dashboard</h1>
+
+<div class="row my-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h5 class="card-title">Total Projects</h5>
+                <p class="card-text display-6">{{ total_projects }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <h5 class="card-title">Total Tasks</h5>
+                <p class="card-text display-6">{{ total_tasks }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h5 class="card-title">Completed Tasks</h5>
+                <p class="card-text display-6">{{ completed_tasks }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-danger text-white">
+            <div class="card-body">
+                <h5 class="card-title">Overdue Tasks</h5>
+                <p class="card-text display-6">{{ overdue_tasks }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row my-4">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">Tasks by Status</div>
+            <div class="card-body">
+                <canvas id="chart-tasks-by-status" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">Task Completion Trend</div>
+            <div class="card-body">
+                <canvas id="chart-completion-trend" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">Tasks by Priority</div>
+            <div class="card-body">
+                <canvas id="chart-tasks-by-priority" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">Tasks per Project</div>
+            <div class="card-body">
+                <canvas id="chart-tasks-per-project" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{{ chart_tasks_by_status|json_script:"chart-data-status" }}
+{{ chart_completion_trend|json_script:"chart-data-trend" }}
+{{ chart_tasks_by_priority|json_script:"chart-data-priority" }}
+{{ chart_tasks_per_project|json_script:"chart-data-project" }}
+<script>
+    (function () {
+        const status = JSON.parse(document.getElementById('chart-data-status').textContent);
+        const trend = JSON.parse(document.getElementById('chart-data-trend').textContent);
+        const priority = JSON.parse(document.getElementById('chart-data-priority').textContent);
+        const project = JSON.parse(document.getElementById('chart-data-project').textContent);
+
+        new Chart(document.getElementById('chart-tasks-by-status'), {
+            type: 'doughnut',
+            data: {
+                labels: status.labels,
+                datasets: [{ data: status.data, backgroundColor: ['#ffc107', '#17a2b8', '#28a745', '#dc3545'] }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        new Chart(document.getElementById('chart-completion-trend'), {
+            type: 'line',
+            data: {
+                labels: trend.labels,
+                datasets: [{ label: 'Completed', data: trend.data, borderColor: '#28a745', fill: false }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        new Chart(document.getElementById('chart-tasks-by-priority'), {
+            type: 'bar',
+            data: {
+                labels: priority.labels,
+                datasets: [{ label: 'Tasks', data: priority.data, backgroundColor: '#007bff' }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+        });
+
+        new Chart(document.getElementById('chart-tasks-per-project'), {
+            type: 'bar',
+            data: {
+                labels: project.labels,
+                datasets: [{ label: 'Tasks', data: project.data, backgroundColor: '#6f42c1' }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+        });
+    })();
+</script>
+{% endblock %}
